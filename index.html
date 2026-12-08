@@ -1,0 +1,291 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover" />
+  <meta name="theme-color" content="#050a14" />
+  <title>FILAMENT HELIOSTAT — Vacuum Tube Laser Puzzle</title>
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <!-- Animated Laboratory Ambient Backdrop -->
+  <canvas id="bgCanvas" aria-hidden="true"></canvas>
+
+  <div id="app" class="app-shell">
+    <!-- ==================== MAIN MENU ==================== -->
+    <section id="mainMenuScreen" class="screen active" aria-label="Main Menu">
+      <div class="menu-card glass-panel">
+        <div class="brand-emblem" aria-hidden="true">
+          <div class="emblem-ring"></div>
+          <div class="emblem-filament"></div>
+        </div>
+        <p class="eyebrow">VACUUM TUBE LABORATORY // SECTOR 09</p>
+        <h1 class="game-title">FILAMENT<br /><span>HELIOSTAT</span></h1>
+        <p class="subtitle">Redirect tungsten beams through mirror arrays, phase barriers, and thermal anodes to charge every solar collector.</p>
+
+        <div class="high-score-banner">
+          <span class="label">HIGHEST LAB SCORE</span>
+          <strong id="menuHighScore">0</strong>
+        </div>
+
+        <div class="menu-actions">
+          <button id="playBtn" class="btn btn-primary btn-lg" type="button">
+            <span class="btn-icon">&#9654;</span>
+            <span id="playBtnLabel">PLAY LABORATORY</span>
+          </button>
+          <div class="menu-row">
+            <button id="levelSelectBtn" class="btn btn-secondary" type="button">
+              <span class="btn-icon">&#9638;</span>
+              LEVEL SELECT
+            </button>
+            <button id="howToPlayBtn" class="btn btn-secondary" type="button">
+              <span class="btn-icon">?</span>
+              HOW TO PLAY
+            </button>
+          </div>
+          <button id="menuSoundBtn" class="btn btn-ghost" type="button">
+            <span class="btn-icon" id="menuSoundIcon">&#128266;</span>
+            SOUND: <span id="menuSoundState">ON</span>
+          </button>
+        </div>
+
+        <div class="menu-footer">
+          <span>10 LAB CHAMBERS</span>
+          <span class="dot">&bull;</span>
+          <span>TOUCH &amp; DESKTOP READY</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== LEVEL SELECT ==================== -->
+    <section id="levelSelectScreen" class="screen" aria-label="Level Selection">
+      <div class="modal-card glass-panel wide-card">
+        <div class="modal-header">
+          <div>
+            <p class="eyebrow">CHAMBER DIRECTORY</p>
+            <h2>SELECT LABORATORY</h2>
+          </div>
+          <button id="levelBackBtn" class="btn btn-icon-only" type="button" aria-label="Back to Main Menu">&times;</button>
+        </div>
+        <div id="levelGrid" class="level-grid" role="list"></div>
+        <div class="modal-footer-bar">
+          <span class="hint-text">Complete each chamber before energy depletion to unlock the next sector.</span>
+          <button id="resetProgressBtn" class="btn btn-danger-outline btn-sm" type="button">RESET PROGRESS</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== HOW TO PLAY ==================== -->
+    <section id="howToPlayScreen" class="screen" aria-label="How to Play">
+      <div class="modal-card glass-panel wide-card">
+        <div class="modal-header">
+          <div>
+            <p class="eyebrow">LABORATORY BRIEFING</p>
+            <h2>HOW TO PLAY</h2>
+          </div>
+          <button id="howToBackBtn" class="btn btn-icon-only" type="button" aria-label="Close How to Play">&times;</button>
+        </div>
+
+        <div class="guide-grid">
+          <div class="guide-item">
+            <div class="guide-badge badge-gold">45&deg;</div>
+            <h3>Rotate Heliostat Mirrors</h3>
+            <p>Tap or click any mirror mount to rotate it in <strong>45&deg; increments</strong>. Align mirrors to steer the tungsten light beam around laboratory bulkheads.</p>
+          </div>
+          <div class="guide-item">
+            <div class="guide-badge badge-cyan">&#9728;</div>
+            <h3>Charge Solar Collectors</h3>
+            <p>Track stationary and moving collectors along their rails. Keep each collector illuminated until its charge ring reaches <strong>100%</strong>.</p>
+          </div>
+          <div class="guide-item">
+            <div class="guide-badge badge-tri">R / A / C</div>
+            <h3>Phase-Coded Barriers</h3>
+            <p>The lab cycles automatically between <strong>Red, Amber, and Cyan</strong> phases. A barrier <em>blocks</em> light during its matching color phase and opens during the other two.</p>
+          </div>
+          <div class="guide-item">
+            <div class="guide-badge badge-red">&#9888;</div>
+            <h3>Glass Anode Overload</h3>
+            <p>Avoid leaving beams on glass anodes! Continuous heat builds to <strong>100%</strong>, triggering an overload that costs <strong>1 life</strong> and <strong>50 pts</strong>.</p>
+          </div>
+        </div>
+
+        <div class="controls-summary">
+          <div class="control-block">
+            <h4>CONTROLS</h4>
+            <p><strong>Touch / Mouse:</strong> Tap or click mirrors to rotate &bull; Use large HUD buttons to pause or restart.</p>
+            <p><strong>Keyboard:</strong> <kbd>R</kbd> Restart &bull; <kbd>P</kbd> Pause &bull; <kbd>N</kbd> Next Level &bull; <kbd>M</kbd> Mute</p>
+          </div>
+          <div class="control-block">
+            <h4>SCORING</h4>
+            <p>Collector Charged: <strong>+100</strong> &bull; Level Clear: <strong>+250</strong> &bull; Time Bonus: <strong>+150</strong> &bull; No Overheat: <strong>+100</strong> &bull; Life Lost: <strong>-50</strong></p>
+          </div>
+        </div>
+
+        <div class="modal-footer-bar">
+          <span></span>
+          <button id="howToPlayStartBtn" class="btn btn-primary" type="button">START PLAYING</button>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== GAMEPLAY SCREEN ==================== -->
+    <section id="gameScreen" class="screen game-screen" aria-label="Gameplay">
+      <!-- Top HUD -->
+      <header class="hud-bar glass-panel">
+        <div class="hud-group hud-level">
+          <span class="hud-label">CHAMBER</span>
+          <div class="hud-value-row">
+            <strong id="hudLevel">01 / 10</strong>
+            <span id="hudLevelName" class="hud-sub">Ignition Calibration</span>
+          </div>
+        </div>
+
+        <div class="hud-group">
+          <span class="hud-label">SCORE</span>
+          <strong id="hudScore" class="hud-value mono">0</strong>
+        </div>
+
+        <div class="hud-group">
+          <span class="hud-label">LIVES</span>
+          <div id="hudLives" class="lives-display" aria-label="Remaining lives"></div>
+        </div>
+
+        <div class="hud-group">
+          <span class="hud-label">ENERGY</span>
+          <strong id="hudTimer" class="hud-value mono">45.0s</strong>
+        </div>
+
+        <div class="hud-group hud-phase">
+          <span class="hud-label">BARRIER PHASE</span>
+          <div id="hudPhasePill" class="phase-pill phase-standby">
+            <span class="phase-dot"></span>
+            <span id="hudPhaseText">STANDBY</span>
+            <span id="hudPhaseTimer" class="mono"></span>
+          </div>
+        </div>
+
+        <div class="hud-group hud-temp">
+          <div class="temp-header">
+            <span class="hud-label">ANODE TEMP</span>
+            <span id="hudTempPercent" class="mono temp-pct">0%</span>
+          </div>
+          <div class="temp-meter-track" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+            <div id="hudTempFill" class="temp-meter-fill"></div>
+          </div>
+        </div>
+
+        <div class="hud-actions">
+          <button id="gameSoundBtn" class="btn btn-hud" type="button" aria-label="Toggle Sound" title="Toggle Sound (M)">
+            <span id="gameSoundIcon">&#128266;</span>
+          </button>
+          <button id="restartBtn" class="btn btn-hud" type="button" aria-label="Restart Level" title="Restart (R)">
+            <span>&#8635;</span>
+            <span class="btn-text">RESTART</span>
+          </button>
+          <button id="pauseBtn" class="btn btn-hud btn-hud-accent" type="button" aria-label="Pause Game" title="Pause (P)">
+            <span>&#10074;&#10074;</span>
+            <span class="btn-text">PAUSE</span>
+          </button>
+        </div>
+      </header>
+
+      <!-- Playfield Container -->
+      <main class="stage-wrapper" id="stageWrapper">
+        <canvas id="gameCanvas" width="960" height="600"></canvas>
+        <div id="toastBanner" class="toast-banner" aria-live="polite"></div>
+      </main>
+
+      <!-- Bottom Status Strip (Helpful on Portrait Mobile & Desktop) -->
+      <footer class="bottom-strip glass-panel">
+        <div class="collector-status-wrap">
+          <span class="hud-label">COLLECTORS:</span>
+          <div id="hudCollectors" class="collector-pills"></div>
+        </div>
+        <div id="levelObjectiveTip" class="objective-tip">Tap any mirror to rotate 45&deg;.</div>
+      </footer>
+    </section>
+
+    <!-- ==================== OVERLAYS ==================== -->
+    <!-- Pause Overlay -->
+    <div id="pauseOverlay" class="overlay" role="dialog" aria-modal="true" aria-label="Game Paused">
+      <div class="overlay-card glass-panel">
+        <p class="eyebrow">CHAMBER SUSPENDED</p>
+        <h2>PAUSED</h2>
+        <p id="pauseLevelInfo" class="overlay-sub">Level 1 — Ignition Calibration</p>
+        <div class="overlay-actions">
+          <button id="resumeBtn" class="btn btn-primary btn-lg" type="button">RESUME</button>
+          <button id="pauseRestartBtn" class="btn btn-secondary" type="button">RESTART LEVEL</button>
+          <button id="pauseSoundBtn" class="btn btn-ghost" type="button">SOUND: <span id="pauseSoundState">ON</span></button>
+          <button id="pauseLevelsBtn" class="btn btn-ghost" type="button">LEVEL SELECT</button>
+          <button id="pauseMenuBtn" class="btn btn-ghost" type="button">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+
+    <!-- Victory Overlay -->
+    <div id="victoryOverlay" class="overlay" role="dialog" aria-modal="true" aria-label="Level Completed">
+      <div class="overlay-card glass-panel victory-card">
+        <p class="eyebrow glow-cyan">SOLAR ARRAY SYNCHRONIZED</p>
+        <h2>LEVEL COMPLETED</h2>
+        <p id="victorySubtitle" class="overlay-sub">Chamber stabilized with full tungsten efficiency.</p>
+
+        <div class="stats-grid">
+          <div class="stat-box">
+            <span class="stat-label">COLLECTED ENERGY</span>
+            <strong id="victoryEnergy" class="stat-val mono">100%</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">COMPLETION TIME</span>
+            <strong id="victoryTime" class="stat-val mono">0.0s</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">LEVEL BONUS</span>
+            <strong id="victoryLevelBonus" class="stat-val mono">+500</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">TOTAL SCORE</span>
+            <strong id="victoryTotalScore" class="stat-val mono glow-gold">0</strong>
+          </div>
+        </div>
+
+        <div id="victoryBreakdown" class="bonus-tags"></div>
+
+        <div class="overlay-actions">
+          <button id="nextLevelBtn" class="btn btn-primary btn-lg" type="button">NEXT LEVEL &#9654;</button>
+          <div class="menu-row">
+            <button id="victoryReplayBtn" class="btn btn-secondary" type="button">REPLAY</button>
+            <button id="victoryMenuBtn" class="btn btn-ghost" type="button">MAIN MENU</button>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Game Over Overlay -->
+    <div id="gameOverOverlay" class="overlay" role="dialog" aria-modal="true" aria-label="Game Over">
+      <div class="overlay-card glass-panel gameover-card">
+        <p class="eyebrow glow-red">CONTAINMENT FAILURE</p>
+        <h2>GAME OVER</h2>
+        <p id="gameOverReason" class="overlay-sub">Laboratory energy depleted.</p>
+
+        <div class="stats-grid two-col">
+          <div class="stat-box">
+            <span class="stat-label">FINAL SCORE</span>
+            <strong id="gameOverScore" class="stat-val mono">0</strong>
+          </div>
+          <div class="stat-box">
+            <span class="stat-label">HIGH SCORE</span>
+            <strong id="gameOverHighScore" class="stat-val mono glow-gold">0</strong>
+          </div>
+        </div>
+
+        <div class="overlay-actions">
+          <button id="retryBtn" class="btn btn-primary btn-lg" type="button">RETRY CHAMBER</button>
+          <button id="gameOverMenuBtn" class="btn btn-ghost" type="button">MAIN MENU</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="script.js"></script>
+</body>
+</html>
